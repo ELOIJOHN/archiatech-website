@@ -21,7 +21,7 @@ export function MentionsLegales() {
       </P>
       <ul className="text-gray-700 leading-relaxed space-y-1 mb-3">
         {company.legalForm && <li>Forme juridique : {company.legalForm}</li>}
-        <li>SIRET : {company.siret}</li>
+        {company.siret && <li>SIRET : {company.siret}</li>}
         {company.address && <li>Adresse : {company.address}</li>}
         <li>Email : <Mail /></li>
         <li>Téléphone : <a href={company.phoneHref} className="text-[#F70D1A] hover:underline">{company.phone}</a></li>
@@ -67,7 +67,7 @@ export function Confidentialite() {
 
       <H2>Responsable du traitement</H2>
       <P>
-        {company.name} — SIRET {company.siret} — <Mail />.
+        {company.name}{company.siret ? ` — SIRET ${company.siret}` : ''} — <Mail />.
       </P>
 
       <H2>Données collectées et finalités</H2>

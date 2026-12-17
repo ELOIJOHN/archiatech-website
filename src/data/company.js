@@ -2,7 +2,7 @@
 // Les champs laissés vides ('') ne sont pas affichés : à compléter avant publication si nécessaire.
 export const company = {
   name: 'ArchiAtech Digital Solutions',
-  siret: '522 374 198 00037',
+  siret: '', // retiré tant qu'aucune immatriculation active
   legalForm: '', // volontairement non affichée sur le site
   address: '213 avenue Aristide Briand, 06190 Roquebrune-Cap-Martin, France',
   email: 'contact@archiatech.com',
@@ -21,5 +21,5 @@ export const company = {
     url: 'https://www.cloudflare.com',
   },
   youtube: 'https://www.youtube.com/@ArchiatechMedia',
-  lastLegalUpdate: '31 octobre 2026',
+  lastLegalUpdate: '17 décembre 2026',
 };
