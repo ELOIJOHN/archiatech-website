@@ -2,7 +2,6 @@ import React from 'react';
 import NavigationBar from './components/NavigationBar';
 import HeroSection from './components/HeroSection';
 import PilliersSection from './components/PilliersSection';
-import ServicesSection from './components/ServicesSection';
 import ApprocheSection from './components/ApprocheSection';
 import Avantages from './components/Avantages';
 import VeilleSection from './components/VeilleSection';
@@ -30,8 +29,6 @@ function HomePage() {
       <HeroSection />
       {/* 3 Piliers ArchiAtech - Souverain, Responsable, Green */}
       <PilliersSection />
-      {/* Services - Nos expertises */}
-      <ServicesSection />
       {/* Offres sans prix (sur devis) + Audit gratuit */}
       <OffresSection />
       {/* Notre Approche - Méthodologie */}

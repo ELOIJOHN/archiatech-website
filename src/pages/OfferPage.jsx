@@ -19,6 +19,15 @@ export default function OfferPage({ slug = 'autoflow' }) {
         <span className="self-center text-sm text-gray-500">Sans engagement · projet sur devis</span>
       </div>
 
+      <dl className="grid sm:grid-cols-2 gap-4 mb-12">
+        {[['Pour qui', L.audience], ['Pour démarrer', L.starter]].map(([label, text]) => (
+          <div key={label} className="rounded-xl bg-gray-50 border border-gray-200 p-5">
+            <dt className="text-[#F70D1A] font-bold text-sm mb-1">{label}</dt>
+            <dd className="text-gray-700 leading-relaxed">{text}</dd>
+          </div>
+        ))}
+      </dl>
+
       <h2 className="text-2xl font-bold text-gray-900 mb-4">Vous reconnaissez-vous ?</h2>
       <ul className="space-y-3 mb-10">
         {L.problems.map((p) => (

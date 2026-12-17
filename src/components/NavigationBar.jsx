@@ -43,7 +43,7 @@ export default function NavigationBar() {
   const archiSubmenu = [
     { 
       label: 'Nos expertises', 
-      href: '/#services',
+      href: '/#offres',
       icon: Building2,
       description: 'Découvrez nos domaines d\'expertise'
     },

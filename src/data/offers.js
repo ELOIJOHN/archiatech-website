@@ -15,18 +15,6 @@ export const offers = [
     landing: true,
   },
   {
-    slug: 'brainbot',
-    name: 'BrainBot',
-    label: 'Assistant IA',
-    tagline: 'Un assistant IA qui répond à partir de vos propres documents.',
-    points: [
-      'Assistant interne ou pour vos clients',
-      'Réponses fondées sur vos documents et procédures',
-      'Hébergement adapté à la sensibilité de vos données',
-    ],
-    landing: true,
-  },
-  {
     slug: 'dashboard-pro',
     name: 'Dashboard Pro',
     label: 'Pilotage',
@@ -50,11 +38,25 @@ export const offers = [
     ],
     landing: true,
   },
+  {
+    slug: 'brainbot',
+    name: 'BrainBot',
+    label: 'Assistant IA',
+    tagline: 'Un assistant IA qui répond à partir de vos propres documents.',
+    points: [
+      'Assistant interne ou pour vos clients',
+      'Réponses fondées sur vos documents et procédures',
+      'Hébergement adapté à la sensibilité de vos données',
+    ],
+    landing: true,
+  },
 ];
 
 // Contenu de la page dédiée AutoFlow (/offres/autoflow/).
 const autoflowLandingData = {
   slug: 'autoflow',
+  audience: 'Artisans, cabinets et petites agences de 1 à 10 personnes.',
+  starter: 'Un processus automatisé, deux outils reliés.',
   metaTitle: 'AutoFlow : automatiser vos tâches répétitives | ArchiAtech',
   metaDescription:
     "AutoFlow : ArchiAtech automatise vos tâches répétitives avec n8n (relances, saisies, synchronisations, rapports). Audit gratuit, projet sur devis.",
@@ -121,6 +123,8 @@ const faqCommun = (offre, extra) => [
 
 const brainbotLanding = {
   slug: 'brainbot',
+  audience: 'Les équipes qui répètent les mêmes questions et ont beaucoup de procédures.',
+  starter: 'Un assistant, cinquante documents, une équipe.',
   metaTitle: 'BrainBot : assistant IA sur vos documents | ArchiAtech',
   metaDescription:
     "BrainBot : un assistant IA qui répond à partir de vos propres documents, hébergement adapté à vos données. Audit gratuit, projet sur devis.",
@@ -161,6 +165,8 @@ const brainbotLanding = {
 
 const dashboardLanding = {
   slug: 'dashboard-pro',
+  audience: 'Les dirigeants qui préparent leur point d’activité à la main.',
+  starter: 'Cinq indicateurs, deux sources de données, un tableau de bord.',
   metaTitle: 'Dashboard Pro : tableau de bord sur mesure | ArchiAtech',
   metaDescription:
     "Dashboard Pro : un tableau de bord clair qui réunit vos chiffres clés, connecté à vos outils et mis à jour automatiquement. Audit gratuit, sur devis.",
@@ -201,6 +207,8 @@ const dashboardLanding = {
 
 const techcareLanding = {
   slug: 'techcare',
+  audience: 'Les petites structures sans informaticien.',
+  starter: 'Jusqu’à cinq postes, un point par mois, interventions hors urgence sur rendez-vous.',
   metaTitle: 'TechCare : suivi de votre parc informatique | ArchiAtech',
   metaDescription:
     "TechCare : suivi régulier de vos postes et outils, un interlocuteur identifié, formule adaptée à votre équipe. Monaco, Alpes-Maritimes. Audit gratuit.",
@@ -220,6 +228,7 @@ const techcareLanding = {
     'Un interlocuteur identifié pour vos demandes',
     'Un accompagnement lors des arrivées et départs de collaborateurs',
     'Une formule adaptée à la taille de votre équipe',
+    'Une prise en main de vos outils pour votre équipe',
   ],
   steps: [
     ['Audit gratuit', 'Nous faisons le point sur votre parc, vos outils et vos besoins.'],
@@ -243,4 +252,4 @@ export const autoflowLanding = { ...autoflowLandingData, eyebrow: 'Offre AutoFlo
   intro: 'AutoFlow connecte vos outils et exécute à votre place les tâches répétitives, pour que votre équipe se concentre sur son métier.' };
 
 // Toutes les pages dédiées aux offres.
-export const offerLandings = [autoflowLanding, brainbotLanding, dashboardLanding, techcareLanding];
+export const offerLandings = [autoflowLanding, dashboardLanding, techcareLanding, brainbotLanding];

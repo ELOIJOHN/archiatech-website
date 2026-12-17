@@ -81,8 +81,8 @@ export default function HeroSection() {
       </Motion.div>
 
       <a
-        href="#services"
-        aria-label="Découvrir nos services"
+        href="#offres"
+        aria-label="Découvrir nos offres"
         className="absolute bottom-6 left-1/2 -translate-x-1/2 text-gray-500 hover:text-white transition-colors"
       >
         <Motion.span
