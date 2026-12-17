@@ -34,6 +34,19 @@ function answer(id, question) {
 const ArchiAgent = () => {
   const [isOpen, setIsOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  // Le personnage animé (330 Ko) n'est chargé qu'une fois la page affichée.
+  const [animated, setAnimated] = useState(false);
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const load = () => {
+      const img = new Image();
+      img.onload = () => setAnimated(true);
+      img.src = `${import.meta.env.BASE_URL}images/archi-agent-anime.webp`;
+    };
+    if (document.readyState === 'complete') { load(); return undefined; }
+    window.addEventListener('load', load, { once: true });
+    return () => window.removeEventListener('load', load);
+  }, [reduceMotion]);
   // La fenêtre grandit depuis la bulle (en bas à droite) et s'y résorbe en se fermant.
   const windowMotion = reduceMotion
     ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } }
@@ -79,8 +92,7 @@ const ArchiAgent = () => {
         {/* Relief 3D : le disque bascule, un anneau tourne autour (devant puis derrière). */}
         <span className="archi-orb-stage" aria-hidden="true">
           <span className="archi-orb-disc">
-            <img src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.webp`} alt="" />
-            <span className="archi-orb-holo" />
+            <img src={`${import.meta.env.BASE_URL}images/archi-agent-${animated && !reduceMotion ? 'anime' : 'futuriste'}.webp`} alt="" />
             <span className="archi-orb-shine" />
           </span>
           <span className="archi-orb-ring"><span /></span>
