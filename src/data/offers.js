@@ -86,6 +86,25 @@ const autoflowLandingData = {
     'Un rapport hebdomadaire d’activité envoyé chaque lundi sans intervention',
     'Une relance automatique des devis sans réponse',
   ],
+  // Scénarios de démonstration (pas des références clients).
+  cases: [
+    {
+      title: 'Une demande arrive, rien ne se perd',
+      steps: [
+        ['Le client remplit un formulaire', 'Nom, e-mail et besoin, en moins d’une minute.'],
+        ['La demande s’inscrit dans un tableau', 'Aucune recopie : la ligne est créée toute seule.'],
+        ['Vous êtes prévenu sur votre téléphone', 'Vous savez qui rappeler, et pourquoi.'],
+      ],
+    },
+    {
+      title: 'Un devis sans réponse est relancé',
+      steps: [
+        ['J+3 et J+7', 'Un e-mail de relance part automatiquement.'],
+        ['J+14', 'Une alerte vous invite à appeler le client.'],
+        ['Chaque lundi', 'Vous recevez le point sur les devis en attente.'],
+      ],
+    },
+  ],
   faq: [
     ['Combien ça coûte ?', 'Chaque projet est chiffré sur devis, après l’audit gratuit, selon le nombre de workflows et d’outils à relier.'],
     ['L’audit est-il vraiment gratuit ?', 'Oui. Il sert à identifier ce qui vaut la peine d’être automatisé, sans engagement de votre part.'],

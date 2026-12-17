@@ -48,6 +48,29 @@ export default function OfferPage({ slug = 'autoflow' }) {
         ))}
       </ul>
 
+      {L.cases && (
+        <section className="mb-12">
+          <h2 className="text-2xl font-bold text-gray-900 mb-1">En pratique</h2>
+          <p className="text-sm text-gray-500 mb-5">Scénarios de démonstration, à adapter à vos outils.</p>
+          {L.cases.map((c) => (
+            <div key={c.title} className="mb-6">
+              <h3 className="font-semibold text-gray-900 mb-3">{c.title}</h3>
+              <ol className="grid sm:grid-cols-3 gap-3">
+                {c.steps.map(([title, text], i) => (
+                  <li key={title} className="rounded-xl bg-gray-50 border border-gray-200 p-4">
+                    <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#F70D1A] text-white text-sm font-bold mb-3" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    <p className="font-medium text-gray-900 text-sm mb-1">{title}</p>
+                    <p className="text-sm text-gray-600 leading-relaxed">{text}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </section>
+      )}
+
       <h2 className="text-2xl font-bold text-gray-900 mb-4">Comment ça se passe</h2>
       <ol className="grid sm:grid-cols-2 gap-4 mb-12">
         {L.steps.map(([title, text], i) => (
