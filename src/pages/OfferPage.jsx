@@ -1,6 +1,7 @@
 import React from 'react';
 import { Check, X } from 'lucide-react';
 import PageShell, { CtaButton } from './PageShell';
+import DashboardDemo from '../components/DashboardDemo';
 import { offerLandings, offers } from '../data/offers';
 
 // Page dédiée à l'offre AutoFlow. Pas de prix : devis après audit gratuit.
@@ -56,6 +57,8 @@ export default function OfferPage({ slug = 'autoflow' }) {
           </li>
         ))}
       </ul>
+
+      {L.slug === 'dashboard-pro' && <DashboardDemo />}
 
       {L.cases && (
         <section className="mb-12">
