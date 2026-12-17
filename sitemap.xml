@@ -26,17 +26,17 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://www.archiatech.com/offres/brainbot/</loc>
-    <lastmod>2026-12-17</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://www.archiatech.com/offres/dashboard-pro/</loc>
     <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://www.archiatech.com/offres/techcare/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.archiatech.com/offres/brainbot/</loc>
     <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
   </url>
