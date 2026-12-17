@@ -72,39 +72,19 @@ const ArchiAgent = () => {
       {/* Bouton flottant avec image futuriste - TOUJOURS AU-DESSUS */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="z-chatbot w-16 h-16 sm:w-20 sm:h-20 rounded-full border-0 cursor-pointer flex items-center justify-center overflow-hidden"
-        style={{
-          position: 'fixed',
-          bottom: '1.5rem',
-          right: '1.5rem',
-          background: 'linear-gradient(135deg, #F70D1A 0%, #ff0033 100%)',
-          color: 'white',
-          boxShadow: '0 8px 32px rgba(247,13,26, 0.8), 0 0 0 3px rgba(255, 255, 255, 0.2)',
-          display: isOpen ? 'none' : 'flex',
-          animation: 'pulse 2s infinite',
-          zIndex: 2147483647
-        }}
+        className="archi-orb z-chatbot w-16 h-16 sm:w-20 sm:h-20 rounded-full border-0 p-0 bg-transparent cursor-pointer"
+        style={{ bottom: '1.5rem', right: '1.5rem', display: isOpen ? 'none' : 'block' }}
         aria-label="Ouvrir le chat avec Archi"
       >
-        {/* Image futuriste de l'agent IA */}
-        <img
-          src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.webp`}
-          alt="Archi - Agent IA Futuriste"
-          className="w-full h-full object-contain p-1"
-          style={{
-            filter: 'brightness(1.1) contrast(1.1)',
-            animation: 'float 3s ease-in-out infinite'
-          }}
-        />
-        
-        {/* Effet de lueur externe */}
-        <div
-          className="chat-glow absolute inset-0 rounded-full opacity-30"
-          style={{
-            background: 'radial-gradient(circle, rgba(247,13,26, 0.3) 0%, transparent 70%)',
-            animation: 'glow-pulse 2s ease-in-out infinite'
-          }}
-        />
+        {/* Relief 3D : le disque bascule, un anneau tourne autour (devant puis derrière). */}
+        <span className="archi-orb-stage" aria-hidden="true">
+          <span className="archi-orb-disc">
+            <img src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.webp`} alt="" />
+            <span className="archi-orb-holo" />
+            <span className="archi-orb-shine" />
+          </span>
+          <span className="archi-orb-ring"><span /></span>
+        </span>
       </button>
 
       {/* Widget de chat - TOUJOURS AU-DESSUS */}
