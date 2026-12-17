@@ -231,7 +231,7 @@ const ArchiAgent = () => {
       >
         {/* Image futuriste de l'agent IA */}
         <img
-          src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.png`}
+          src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.webp`}
           alt="Archi - Agent IA Futuriste"
           className="w-full h-full object-contain p-1"
           style={{
@@ -287,7 +287,7 @@ const ArchiAgent = () => {
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center overflow-hidden">
                 <img
-                  src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.png`}
+                  src={`${import.meta.env.BASE_URL}images/archi-agent-futuriste.webp`}
                   alt="Archi - Agent IA Futuriste"
                   className="w-full h-full object-contain p-1"
                   style={{

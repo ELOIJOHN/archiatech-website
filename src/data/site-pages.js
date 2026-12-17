@@ -90,9 +90,9 @@ export const pages = [
   {
     path: '/',
     type: 'home',
-    title: 'ArchiAtech - Solutions IA & Automatisation',
+    title: 'ArchiAtech - IA et automatisation à Monaco et Nice',
     description:
-      "Transformez votre entreprise avec l'intelligence artificielle et l'automatisation. Solutions RPA, IA, et support IT professionnel.",
+      "Conseil en IA, automatisation et support informatique pour les PME à Monaco, à Nice, dans les Alpes-Maritimes et partout en France.",
     h1: 'ArchiAtech Digital Solutions',
     faq: homeFaq,
     summary:
