@@ -237,7 +237,7 @@ Pour répondre : ${email}
           </div>
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',
             gap: '1.25rem',
             marginBottom: '1.5rem'
           }}>
@@ -313,7 +313,7 @@ Pour répondre : ${email}
                 name="company"
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
-                placeholder="ArchiAtech"
+                placeholder="Votre société"
                 style={inputStyle}
                 onFocus={handleFocus}
                 onBlur={handleBlur}
@@ -374,6 +374,7 @@ Pour répondre : ${email}
           {/* Boutons */}
           <div style={{
             display: 'flex',
+            flexWrap: 'wrap',
             gap: '0.75rem',
             justifyContent: 'center',
             marginTop: '1.5rem'
