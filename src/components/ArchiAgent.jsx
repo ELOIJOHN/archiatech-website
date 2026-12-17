@@ -1,9 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import { Bot, Send, X, Minimize2, Maximize2 } from 'lucide-react';
 import { generateLLMResponse, detectUserProfile } from '../services/llmService';
 
 const ArchiAgent = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
+  // La fenêtre grandit depuis la bulle (en bas à droite) et s'y résorbe en se fermant.
+  const windowMotion = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.15 } }
+    : {
+        initial: { opacity: 0, scale: 0.9, y: 12 },
+        animate: { opacity: 1, scale: 1, y: 0, transition: { type: 'spring', bounce: 0, duration: 0.35 } },
+        exit: { opacity: 0, scale: 0.9, y: 12, transition: { type: 'spring', bounce: 0, duration: 0.25 } }
+      };
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState([]);
   const [inputValue, setInputValue] = useState('');
@@ -245,7 +255,7 @@ const ArchiAgent = () => {
         
         {/* Effet de lueur externe */}
         <div
-          className="absolute inset-0 rounded-full opacity-30"
+          className="chat-glow absolute inset-0 rounded-full opacity-30"
           style={{
             background: 'radial-gradient(circle, rgba(247,13,26, 0.3) 0%, transparent 70%)',
             animation: 'glow-pulse 2s ease-in-out infinite'
@@ -254,9 +264,12 @@ const ArchiAgent = () => {
       </button>
 
       {/* Widget de chat - TOUJOURS AU-DESSUS */}
+      <AnimatePresence>
       {isOpen && (
-        <div
-          className={`bg-white rounded-xl sm:rounded-2xl shadow-2xl transition-all duration-300 z-chatbot ${
+        <Motion.div
+          key="chat-window"
+          {...windowMotion}
+          className={`bg-white rounded-xl sm:rounded-2xl shadow-2xl transition-[width,height] duration-300 z-chatbot ${
             isMinimized ? 'w-[calc(100vw-2rem)] sm:w-80 h-16' : 'w-[calc(100vw-2rem)] sm:w-96 h-[70vh] sm:h-[500px]'
           }`}
           style={{
@@ -265,6 +278,7 @@ const ArchiAgent = () => {
             right: '1.5rem',
             boxShadow: '0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(0, 0, 0, 0.1)',
             maxWidth: isMinimized ? '320px' : '384px',
+            transformOrigin: 'bottom right',
             zIndex: 2147483647
           }}
         >
@@ -307,7 +321,7 @@ const ArchiAgent = () => {
           {/* Messages */}
           {!isMinimized && (
             <>
-              <div className="h-[350px] overflow-y-auto p-4 space-y-4">
+              <div className="h-[350px] overflow-y-auto p-4 space-y-4" role="log" aria-live="polite" aria-label="Conversation avec Archi">
                 {messages.map((message) => (
                   <div
                     key={message.id}
@@ -337,9 +351,9 @@ const ArchiAgent = () => {
                   <div className="flex justify-start">
                     <div className="bg-gray-100 text-gray-800 p-3 rounded-2xl">
                       <div className="flex space-x-1">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce motion-reduce:animate-none"></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce motion-reduce:animate-none" style={{ animationDelay: '0.2s' }}></div>
                       </div>
                     </div>
                   </div>
@@ -373,8 +387,9 @@ const ArchiAgent = () => {
               </div>
             </>
           )}
-        </div>
+        </Motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 };
