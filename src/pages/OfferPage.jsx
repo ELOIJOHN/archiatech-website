@@ -3,6 +3,7 @@ import { Check, X } from 'lucide-react';
 import PageShell, { CtaButton } from './PageShell';
 import DashboardDemo from '../components/DashboardDemo';
 import TechCareDemo from '../components/TechCareDemo';
+import BrainBotDemo from '../components/BrainBotDemo';
 import { offerLandings, offers } from '../data/offers';
 
 // Page dédiée à l'offre AutoFlow. Pas de prix : devis après audit gratuit.
@@ -61,6 +62,7 @@ export default function OfferPage({ slug = 'autoflow' }) {
 
       {L.slug === 'dashboard-pro' && <DashboardDemo />}
       {L.slug === 'techcare' && <TechCareDemo />}
+      {L.slug === 'brainbot' && <BrainBotDemo />}
 
       {L.cases && (
         <section className="mb-12">
