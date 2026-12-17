@@ -34,7 +34,7 @@ export function MentionsLegales() {
         <a href={company.host.url} target="_blank" rel="noopener noreferrer" className="text-[#F70D1A] hover:underline">
           {company.host.url.replace('https://', '')}
         </a>
-        ). Le nom de domaine et le réseau de distribution sont gérés par {company.cdn.name}, {company.cdn.address}.
+        ). Le nom de domaine est géré par {company.cdn.name}, {company.cdn.address}.
       </P>
 
       <H2>Propriété intellectuelle</H2>
@@ -91,6 +91,17 @@ export function Confidentialite() {
         </li>
       </ul>
 
+      {company.analyticsToken && (
+        <>
+          <H2>Mesure d’audience</H2>
+          <P>
+            Nous comptons les visites avec {company.cdn.name} Web Analytics, qui ne dépose pas de cookie. Il nous
+            indique les pages consultées, la provenance des visites et le type d’appareil, sous forme de statistiques
+            globales.
+          </P>
+        </>
+      )}
+
       <H2>Base légale et durée de conservation</H2>
       <P>
         Le traitement de votre demande de contact repose sur notre intérêt légitime à répondre aux sollicitations
@@ -102,8 +113,9 @@ export function Confidentialite() {
       <H2>Destinataires et hébergement</H2>
       <P>
         Vos données ne sont ni vendues ni cédées. Elles peuvent être traitées par nos prestataires techniques
-        ({company.host.name} pour l’hébergement du site, {company.cdn.name} pour le réseau de distribution) et, pour
-        les vidéos, par YouTube/Google. Certains de ces prestataires sont situés hors de l’Union européenne.
+        ({company.host.name} pour l’hébergement du site, {company.cdn.name} pour le nom de domaine et l’acheminement
+        des e-mails, Google (Gmail) pour l’envoi et la réception des messages, Telegram pour nous alerter d’une nouvelle
+        demande) et, pour les vidéos, par YouTube/Google. Certains de ces prestataires sont situés hors de l’Union européenne.
       </P>
 
       <H2>Vos droits</H2>

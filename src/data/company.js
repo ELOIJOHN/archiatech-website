@@ -20,6 +20,8 @@ export const company = {
     address: '101 Townsend Street, San Francisco, CA 94107, États-Unis',
     url: 'https://www.cloudflare.com',
   },
+  // Jeton Cloudflare Web Analytics (public). Vide = aucune mesure, et rien n'est affiché à ce sujet.
+  analyticsToken: '',
   youtube: 'https://www.youtube.com/@ArchiatechMedia',
   lastLegalUpdate: '17 décembre 2026',
 };
