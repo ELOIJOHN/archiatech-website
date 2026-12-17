@@ -4,7 +4,7 @@ export const company = {
   name: 'ArchiAtech Digital Solutions',
   siret: '', // retiré tant qu'aucune immatriculation active
   legalForm: '', // volontairement non affichée sur le site
-  address: '213 avenue Aristide Briand, 06190 Roquebrune-Cap-Martin, France',
+  address: '', // domiciliation résiliée
   email: 'contact@archiatech.com',
   phone: '+33 7 83 82 93 10',
   phoneHref: 'tel:+33783829310',
