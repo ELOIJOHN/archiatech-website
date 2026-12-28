@@ -3,6 +3,21 @@
 // Blocs de contenu : { h2 }, { p }, { ul: [ ... ] }.
 export const blogPosts = [
   {
+    slug: 'automatisation-ia-cybersecurite-fin-2026',
+    title: "Automatisation IA et cybersécurité : les enjeux de fin 2026",
+    metaTitle: "Automatisation IA et cybersécurité fin 2026 | ArchiAtech",
+    description:
+      "Découvrez comment l'orchestration de l'IA par n8n et les nouvelles alertes de sécurité Linux impactent la stratégie numérique de votre PME.",
+    date: '2026-12-28',
+    readingTime: '2 min',
+    blocks: [
+      { p: "L'évolution des outils d'automatisation marque un tournant pour l'intégration de l'intelligence artificielle au sein des PME. En s'appuyant sur des écosystèmes étendus incluant des acteurs comme SAP et Microsoft, des solutions comme n8n facilitent désormais la transition entre les phases d'expérimentation et le déploiement opérationnel d'agents IA. Cette structuration aide les entreprises à passer de concepts théoriques à des outils de production capables d'interagir avec les logiciels métiers existants." },
+      { p: "Un exemple concret réside dans la qualification automatisée des flux entrants. n8n l'a fait en interne : tri automatisé des e-mails entrants et délais de réponse réduits. L'enjeu est de relier ces outils de manière sécurisée aux bases de données et aux API de l'entreprise via des flux de travail structurés, permettant ainsi de maintenir une relation client cohérente avec les valeurs de la société." },
+      { p: "Parallèlement, la vigilance reste de mise sur le plan de l'infrastructure. La faille critique CVE-2026-98432, notée 9,8 sur 10, touche le noyau Linux depuis la version 4.4 et peut permettre une prise de contrôle à distance. Les principales distributions ont publié un correctif : installez la mise à jour du noyau, puis redémarrez le serveur pour qu'elle prenne effet. Google renforce aussi ses règles concernant les certificats HTTPS. Pour les dirigeants, cela implique de veiller à la mise à jour constante des serveurs et à la conformité des protocoles SSL afin de limiter les risques de compromission et d'assurer la continuité des services en ligne." },
+      { p: "Face à ces évolutions techniques, une approche méthodique combinant automatisation et sécurité peut aider à stabiliser l'environnement numérique de votre entreprise. Et chez vous, quelle tâche répétitive mériterait d'être automatisée en premier ? Écrivez-nous pour en discuter." },
+    ],
+  },
+  {
     slug: 'agent-ia-pme',
     title: "Agent IA : à quoi cela sert dans une PME ?",
     metaTitle: "Agent IA en PME : définition et cas d'usage | ArchiAtech",
