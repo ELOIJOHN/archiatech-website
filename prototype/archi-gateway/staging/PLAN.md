@@ -137,3 +137,26 @@ du n8n existant sont comparés avant/après. Aucun autre service n'est
 redémarré par ce script. Ce test n'est pas un redémarrage complet du VPS
 ni un audit de panne exhaustive. Trois tests unitaires supplémentaires
 vérifient les garde-fous d'identité ; la reprise réelle reste à confirmer.
+
+## Raccordement n8n à la préproduction permanente
+
+Capture VPS1 : redémarrage contrôlé validé. Nouveau PID du backend,
+nouveau StartedAt du relais, socket privé, tests TLS et HTTP réussis,
+isolation depuis le bridge extérieur testée et n8n de production non
+redémarré. Aucun conteneur de production rattaché.
+
+`staging_n8n_test.py --test` utilise le relais et le certificat permanents
+sans les redémarrer. Il vérifie l'identité des deux services, le certificat
+(non expirant dans les sept prochains jours), le jeton et au moins 4 Gio
+de RAM disponible. Il adapte uniquement l'URL fixe du workflow LAB vers
+https://archi-staging-relay:18443/v1/chat et conserve le déclencheur manuel,
+l'authentification, la validation TLS et le workflow inactif. Il exécute
+le véritable CLI n8n dans un conteneur temporaire (image locale épinglée,
+SQLite neuf en tmpfs, 1 Gio/1 CPU, SSRF activé avec exception du seul
+relais). Aucun port public, aucun volume ou identifiant de l'instance
+de production, aucun webhook actif et uniquement des données fictives.
+Les fichiers contenant le credential sont générés en local et supprimés
+après le test ; le token n'est pas imprimé. Le script compare également
+les identifiants et StartedAt des conteneurs persistants avant/après.
+Les tests de développement sont 47 Python et 9 JavaScript ; l'exécution
+contre l'infrastructure permanente reste à confirmer sur VPS1.
