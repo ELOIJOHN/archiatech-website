@@ -3,12 +3,14 @@ import hmac
 import json
 import os
 import re
+import secrets
 import time
 import unicodedata
 import urllib.request
 from collections import deque
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from uuid import uuid4
+from typing import NamedTuple
 
 MODEL = "qwen2.5:1.5b"
 OLLAMA_URL = "http://127.0.0.1:11434/api/generate"
@@ -16,6 +18,9 @@ MAX_BODY = 4096
 MAX_MESSAGE = 1000
 MAX_UPSTREAM = 65536
 MAX_PER_MINUTE = 6
+SESSION_TTL = 15 * 60
+MAX_SESSIONS = 100
+SESSION_ID_PATTERN = re.compile(r"[A-Za-z0-9_-]{32}")
 
 SYSTEM = """Classe uniquement le besoin commercial décrit par le prospect.
 Réponds par un seul code exact, sans phrase, ponctuation ni explication :
@@ -130,15 +135,72 @@ def classify(message):
         raise ValueError("incomplete upstream response")
     return result.get("response")
 
+def label_for(message, classifier):
+    label = classifier(message)
+    return label.strip() if isinstance(label, str) and label.strip() in REPLIES else "AUTRE"
+
+
 def generate(message, classifier=classify):
     """Return only server-owned text; model output is never sent to clients."""
     fixed = priority_reply(message)
     if fixed is not None:
         return fixed
-    label = classifier(message)
-    if not isinstance(label, str):
-        return FALLBACK_REPLY
-    return REPLIES.get(label.strip(), FALLBACK_REPLY)
+    return REPLIES[label_for(message, classifier)]
+
+
+class Session(NamedTuple):
+    offer: str
+    stage: str
+    tools: str
+    touched: float
+
+
+# A full match is intentional: no names, emails, free text or arbitrary tool names.
+TOOLS_PATTERN = re.compile(
+    r"(?:(?:j'utilise|nous utilisons|on utilise|avec)\s+)?"
+    r"(excel|outlook)(?:\s*(?:et|,|\+)\s*(excel|outlook))?[.!]?"
+)
+VOLUME_PATTERN = re.compile(
+    r"(?:environ\s+)?([1-9][0-9]{0,5})(?:\s+devis)?"
+    r"(?:\s+(?:par mois|mensuels?))?[.!]?"
+)
+TOOLS_REPLIES = {
+    "EXCEL": "Excel",
+    "OUTLOOK": "Outlook",
+    "EXCEL_OUTLOOK": "Excel et Outlook",
+}
+VOLUME_REPLY = (
+    "Merci. Nous pouvons étudier le processus de relance et son volume lors d'un "
+    "audit gratuit sans engagement ; la prestation est sur devis. "
+    "Souhaitez-vous prendre contact pour cet audit ?"
+)
+
+
+def converse(message, session, classifier):
+    """Return a fixed reply and an allowlisted state; never retain the message."""
+    fixed = priority_reply(message)
+    if fixed is not None:
+        return fixed, session
+    text = normalize(message).replace("’", "'")
+    if session.offer == "AUTOFLOW" and session.stage == "TOOLS":
+        match = TOOLS_PATTERN.fullmatch(text)
+        if match:
+            tools = {part for part in match.groups() if part}
+            code = "EXCEL_OUTLOOK" if len(tools) == 2 else next(iter(tools)).upper()
+            reply = (
+                f"Nous pouvons étudier une automatisation avec {TOOLS_REPLIES[code]}. "
+                "Combien de devis traitez-vous chaque mois ?"
+            )
+            return reply, session._replace(stage="VOLUME", tools=code)
+    if session.offer == "AUTOFLOW" and session.stage == "VOLUME":
+        if VOLUME_PATTERN.fullmatch(text):
+            # The exact volume is deliberately not retained.
+            return VOLUME_REPLY, session._replace(stage="AUDIT")
+    label = label_for(message, classifier)
+    if label in ("AUTOFLOW", "DASHBOARD", "TECHCARE", "BRAINBOT"):
+        return REPLIES[label], session._replace(
+            offer=label, stage="TOOLS" if label == "AUTOFLOW" else "NONE", tools="NONE")
+    return REPLIES[label], session
 
 
 class Gateway:
@@ -149,6 +211,12 @@ class Gateway:
         self.upstream = upstream
         self.clock = clock
         self.history = deque()
+        self.sessions = {}
+
+    def purge_sessions(self, now):
+        for sid, state in list(self.sessions.items()):
+            if now - state.touched >= SESSION_TTL:
+                del self.sessions[sid]
 
     def authorized(self, value):
         if not isinstance(value, str) or not value.startswith("Bearer "):
@@ -172,25 +240,51 @@ class Gateway:
             data = json.loads(body)
         except (ValueError, UnicodeError):
             return response(400, error="invalid_json")
-        if not isinstance(data, dict) or set(data) != {"message"}:
+        if not isinstance(data, dict) or set(data) not in ({"message"}, {"message", "sessionId"}):
             return response(400, error="invalid_schema")
+        memory = "sessionId" in data
+        session_id = data.get("sessionId")
+        if session_id is not None and (
+                not isinstance(session_id, str) or not SESSION_ID_PATTERN.fullmatch(session_id)):
+            return response(400, error="invalid_session")
         message = data["message"]
         if not isinstance(message, str) or not 1 <= len(message.strip()) <= MAX_MESSAGE:
             return response(400, error="invalid_message")
         message = message.strip()
         now = self.clock()
+        self.purge_sessions(now)
         while self.history and now - self.history[0] >= 60:
             self.history.popleft()
         if len(self.history) >= MAX_PER_MINUTE:
             return response(429, error="rate_limited")
         self.history.append(now)
+        state = None
+        if memory:
+            if session_id is None:
+                if len(self.sessions) >= MAX_SESSIONS:
+                    return response(429, error="session_capacity")
+                state = Session("NONE", "NONE", "NONE", now)
+            else:
+                state = self.sessions.get(session_id)
+                if state is None:
+                    return response(410, error="session_expired")
         try:
-            reply = generate(message, self.upstream)
+            if memory:
+                reply, state = converse(message, state, self.upstream)
+            else:
+                reply = generate(message, self.upstream)
             if not isinstance(reply, str) or not 1 <= len(reply.strip()) <= 2000:
                 raise ValueError("invalid upstream reply")
         except Exception:
             # Do not expose prompt, token, raw provider errors or internal details.
             return response(503, error="model_unavailable")
+        if memory:
+            if session_id is None:
+                session_id = secrets.token_urlsafe(24)
+                while session_id in self.sessions:
+                    session_id = secrets.token_urlsafe(24)
+            self.sessions[session_id] = state._replace(touched=self.clock())
+            return response(200, reply=reply.strip(), sessionId=session_id)
         return response(200, reply=reply.strip())
 
 class Handler(BaseHTTPRequestHandler):

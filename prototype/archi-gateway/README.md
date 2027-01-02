@@ -172,3 +172,31 @@ et le plan de déploiement/retour arrière. Six tests simulés supplémentaires
 vérifient les permissions et refus de chemins non sûrs du socket. Ces
 fichiers n'ont pas été déployés et la unit systemd reste à valider sur VPS1.
 Consulter staging/PLAN.md avant toute installation permanente.
+
+## Mémoire conversationnelle — prototype (non déployé)
+
+- Requête historique `{"message":"..."}` : format et réponse inchangés, sans session.
+- Opt-in API : `{"message":"...","sessionId":null}` crée une session après
+  une réponse réussie. Réutiliser le `sessionId` retourné dans les requêtes
+  suivantes au même backend. Un identifiant inconnu ou expiré renvoie 410
+  (`session_expired`) ; le client peut alors proposer de recommencer.
+- Premier scénario validé en tests simulés : AutoFlow → Excel et/ou Outlook
+  → volume mensuel → proposition d'audit. Les autres offres gardent leurs
+  réponses existantes ; les suivis spécialisés restent à développer.
+- Mémoire uniquement dans le processus : identifiant aléatoire de 192 bits,
+  code offre, étape, code outil parmi trois possibilités et heure monotone.
+  Ni transcription, ni volume exact, ni données personnelles volontairement
+  conservés dans la session. Les messages ordinaires sont toujours transmis
+  au classificateur Ollama local quand les règles ne suffisent pas.
+- Expiration logique après 15 minutes sans réponse réussie, purge des entrées
+  expirées à la prochaine requête valide, perte intégrale au redémarrage,
+  plafond 100 sessions (429 si plein), limite globale 6 requêtes/minute
+  inchangée. Aucun identifiant de session ne doit être journalisé.
+- Les règles de prix et confidentialité restent prioritaires. Un identifiant
+  est une capacité secrète à protéger ; avant raccordement web, lier les
+  sessions côté serveur au visiteur, éviter leur stockage dans les historiques
+  d'exécution n8n, examiner rétention/logs et tester sous charge. Aucun
+  changement du workflow n8n ni du site dans ce prototype.
+- Contrôles : `python3 -m unittest -q` ; test réel facultatif sur VPS1
+  `python3 session_smoke_test.py` (écoute locale sur port éphémère, données
+  fictives, aucune modification du service staging).
