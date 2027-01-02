@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const https = require('node:https');
 const net = require('node:net');
+const relayHost = process.env.ARCHI_RELAY_HOST === 'archi-staging-relay' ? 'archi-staging-relay' : 'archi-lab-relay';
 const ca = process.argv[2] === 'outside' ? undefined : fs.readFileSync('/client/ca.crt');
 
 function call(message, token, options = {}) {
@@ -10,7 +11,7 @@ function call(message, token, options = {}) {
     const headers = {'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body)};
     if (token) headers.Authorization = 'Bearer ' + token;
     const req = https.request({
-      hostname: 'archi-lab-relay', port: 18443, path: '/v1/chat',
+      hostname: relayHost, port: 18443, path: '/v1/chat',
       method: 'POST', ca, rejectUnauthorized: true, agent: false,
       minVersion: 'TLSv1.2', headers, ...options,
     }, res => {

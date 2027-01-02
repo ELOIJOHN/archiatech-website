@@ -86,3 +86,35 @@ La suppression du compte, des fichiers et des secrets nécessite une
 décision séparée. 11 tests de staging simulés et les 27 tests précédents
 passent ; la unit, les cgroups et le socket réel n'ont pas encore été testés
 sur VPS1.
+
+## Installation du relais permanent (étape distincte)
+
+La capture VPS1 du 2 janvier 2027 confirme le backend permanent
+archi-staging.service actif et activé au démarrage, socket privé et jeton
+root-only, refus 401, tarif HTTP 200, Ollama HTTP 200 en 5,84 s, et n8n
+de production toujours actif. L'utilisateur a ensuite approuvé
+l'installation du relais seul.
+
+`staging_relay_install.py --apply` vérifie le backend, les permissions,
+les noms libres, le LAB vide et n8n actif. Il crée une CA locale 365 jours
+privée dans /etc/archi-staging/tls, un certificat serveur 30 jours pour
+archi-staging-relay et le réseau interne archi-staging-net. Le relais Node
+est isolé, sans publication de port, sans accès à la clé CA ni au jeton,
+montages read-only, UID dédié et politique unless-stopped. Le script
+réutilise l'image de n8n locale épinglée à son ID ; aucun workflow ou
+conteneur de production n'est modifié.
+
+Les clients temporaires vérifient CA invalide, nom invalide, 401, tarif,
+Ollama et refus depuis le bridge extérieur. Ils sont nettoyés ; le relais
+reste actif uniquement si les tests réussissent. En cas d'échec, seuls le
+relais et le réseau étiquetés pour cette invocation sont retirés si
+possible ; backend, fichiers et clés sont conservés pour diagnostic.
+Ce script n'est pas idempotent : ne pas écraser ou recréer les certificats
+après échec. La commande de retour arrière immédiat après installation
+réussie est `docker stop archi-staging-relay`. Le backend reste indépendant.
+Il faut ensuite prévoir une rotation avant l'expiration du certificat
+(30 jours), vérifier la reprise après redémarrage, la supervision et
+valider un chemin client n8n séparément. 14 tests de staging (dont une
+validation OpenSSL réelle en développement) et 27 tests précédents
+passent. Les assertions Docker et l'isolation réelle permanente restent
+à vérifier sur VPS1.
