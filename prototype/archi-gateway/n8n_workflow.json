@@ -1,0 +1,63 @@
+{
+  "name": "Archi 2.0 LAB",
+  "id": "archiLabFlow0001",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a9b97c22-21af-49ad-9a07-be4fcd491201",
+      "name": "Demarrage manuel",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://archi-lab-relay:18443/v1/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"message\":\"Combien coûte AutoFlow ?\"}",
+        "options": {
+          "timeout": 35000,
+          "redirect": {"redirect": {"followRedirects": false}}
+        }
+      },
+      "id": "a9b97c22-21af-49ad-9a07-be4fcd491202",
+      "name": "Verifier tarif",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0],
+      "credentials": {"httpHeaderAuth": {"id": "archiLabHeader01", "name": "Archi LAB temporaire"}}
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://archi-lab-relay:18443/v1/chat",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"message\":\"Je perds du temps à relancer mes devis Excel.\"}",
+        "options": {
+          "timeout": 35000,
+          "redirect": {"redirect": {"followRedirects": false}}
+        }
+      },
+      "id": "a9b97c22-21af-49ad-9a07-be4fcd491203",
+      "name": "Verifier Ollama",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 0],
+      "credentials": {"httpHeaderAuth": {"id": "archiLabHeader01", "name": "Archi LAB temporaire"}}
+    }
+  ],
+  "connections": {
+    "Demarrage manuel": {"main": [[{"node": "Verifier tarif", "type": "main", "index": 0}]]},
+    "Verifier tarif": {"main": [[{"node": "Verifier Ollama", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"},
+  "pinData": {}
+}

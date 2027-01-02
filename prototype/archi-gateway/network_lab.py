@@ -74,9 +74,15 @@ def certs(root, relay, client, uid, gid):
         os.chown(relay / file, uid, gid)
 
 
-def lab():
+def lab(with_n8n=False):
     if os.geteuid() != 0:
         raise RuntimeError("Run from VPS root terminal for Docker orchestration")
+    if with_n8n:
+        mem = pathlib.Path("/proc/meminfo").read_text()
+        available = next(int(line.split()[1]) for line in mem.splitlines()
+                         if line.startswith("MemAvailable:"))
+        if available < 4 * 1024 * 1024:
+            raise RuntimeError("Less than 4 GiB of RAM available; postpone n8n test")
     config = json.loads(docker("network", "inspect", NETWORK))[0]
     if not config.get("Internal") or config.get("Driver") != "bridge" or config.get("Containers"):
         raise RuntimeError("Dedicated lab network must be internal, bridge and empty")
@@ -93,6 +99,7 @@ def lab():
     relay_name = "archi-lab-relay-" + suffix
     client_name = "archi-lab-client-" + suffix
     outside_name = "archi-lab-outside-" + suffix
+    n8n_name = "archi-lab-n8n-" + suffix
     common = ["--pull=never", "--rm", "--user", f"{uid}:{gid}", "--cap-drop=ALL",
               "--security-opt=no-new-privileges", "--read-only", "--pids-limit=64",
               "--memory=256m", "--cpus=1", "--label", "archiatech.lab=" + suffix,
@@ -116,6 +123,16 @@ def lab():
         write_private(backend_dir / "token", token, uid, gid)
         write_private(client / "token", token, uid, gid)
         certs(root, relay, client, uid, gid)
+        if with_n8n:
+            copy_owned(HERE / "n8n_workflow.json", client / "workflow.json", uid, gid)
+            copy_owned(HERE / "n8n_lab_runner.cjs", client / "n8n_runner.cjs", uid, gid)
+            credentials = [{
+                "id": "archiLabHeader01",
+                "name": "Archi LAB temporaire",
+                "type": "httpHeaderAuth",
+                "data": {"name": "Authorization", "value": "Bearer " + token},
+            }]
+            write_private(client / "credentials.json", json.dumps(credentials), uid, gid)
         # Root owns all populated directories; grant traversal/read only after
         # finishing root file writes. Only the socket directory is writable.
         for directory in ("backend", "relay", "client", "outside"):
@@ -155,6 +172,24 @@ def lab():
             print("Relais prive, aucun port hote publie : OK", flush=True)
             docker("run", *common, "--name", client_name, "--network", NETWORK,
                    *mount(client, "/client"), image, "/client/client.js", capture=False, timeout=100)
+            if with_n8n:
+                n8n_args = [arg for arg in common if not arg.startswith(("--memory=", "--pids-limit="))]
+                n8n_args += ["--memory=1g", "--pids-limit=128",
+                             "--tmpfs", f"/tmp:rw,nosuid,nodev,size=512m,uid={uid},gid={gid},mode=0700"]
+                settings = {
+                    "HOME": "/tmp", "N8N_USER_FOLDER": "/tmp/archi-n8n",
+                    "DB_TYPE": "sqlite", "NODE_EXTRA_CA_CERTS": "/client/ca.crt",
+                    "N8N_DIAGNOSTICS_ENABLED": "false", "N8N_VERSION_NOTIFICATIONS_ENABLED": "false",
+                    "N8N_TEMPLATES_ENABLED": "false", "N8N_PERSONALIZATION_ENABLED": "false",
+                    "N8N_LOG_LEVEL": "error", "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS": "true",
+                    "N8N_SSRF_PROTECTION_ENABLED": "true",
+                    "N8N_SSRF_ALLOWED_HOSTNAMES": ALIAS,
+                }
+                env_args = [arg for key, value in settings.items() for arg in ("-e", key + "=" + value)]
+                print("Demarrage du n8n jetable (base SQLite neuve, aucun port publie)", flush=True)
+                docker("run", *n8n_args, *env_args, "--name", n8n_name, "--network", NETWORK,
+                       *mount(client, "/client"), image, "/client/n8n_runner.cjs",
+                       capture=False, timeout=400)
             docker("run", *common, "--name", outside_name, "--network", "bridge",
                    *mount(root / "outside", "/client"), image, "/client/client.js", "outside", ip,
                    capture=False, timeout=20)
@@ -183,7 +218,9 @@ if __name__ == "__main__":
         backend()
     else:
         try:
-            lab()
+            if sys.argv[1:] not in ([], ["--n8n"]):
+                raise RuntimeError("Unknown argument")
+            lab(with_n8n=sys.argv[1:] == ["--n8n"])
         except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
             print("Test echoue :", str(exc) if isinstance(exc, RuntimeError) else type(exc).__name__, flush=True)
             print("Verifier les conteneurs temporaires : docker ps -a --filter label=archiatech.lab", flush=True)

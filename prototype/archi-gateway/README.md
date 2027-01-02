@@ -115,3 +115,34 @@ effective n'est revendiqué avant ce test. Un refus depuis un seul bridge
 n'est pas un audit réseau complet. Il faut encore décider de l'identité
 durable du service, de la distribution/rotation de la CA et du jeton, de
 la persistance des configurations et du raccordement de n8n.
+
+## Fonctionnement réel de n8n en laboratoire
+
+Le premier test réseau HTTPS sur VPS1 a réussi les sept contrôles : pas de
+port hôte publié, CA non approuvée refusée, mauvais nom refusé, HTTP 401 sans
+jeton, HTTP 200 pour le tarif et Ollama, accès depuis le bridge extérieur
+testé bloqué. Les conteneurs temporaires ont été supprimés par le script.
+
+Le mode `python3 network_lab.py --n8n` reprend ce laboratoire et ajoute
+un conteneur CLI n8n jetable à partir de l'image déjà présente de n8n.
+Il exige au moins 4 Gio de mémoire disponible à l'instant de lancement,
+limite le conteneur à 1 Gio et un CPU, utilise SQLite dans un tmpfs neuf,
+sans volumes ou identifiants de n8n de production et sans port publié.
+Le workflow `n8n_workflow.json` reste inactif : déclencheur manuel puis
+deux nodes HTTP Request. Le secret d'authentification est créé uniquement au
+moment du test et importé comme credential dans cette base temporaire.
+Le CA éphémère est configuré via NODE_EXTRA_CA_CERTS ; SSRF est activé avec
+une autorisation pour le nom du relais seul. Aucune option TLS de
+contournement n'est utilisée. Les sorties brutes du CLI ne sont pas
+affichées (elles peuvent contenir des informations d'authentification).
+Seuls les résultats commerciaux et techniques vérifiés sont affichés.
+Les conteneurs, la base et la CA du test sont supprimés ensuite.
+
+Télécharger aussi n8n_workflow.json et n8n_lab_runner.cjs dans le même
+dossier que les scripts du laboratoire précédent. Tests de développement :
+`node --test n8n_lab_runner.test.cjs` (six tests simulés de parsing,
+régression commerciale et configuration statique) et
+`python3 -m unittest -q` (27 tests). La compatibilité avec le CLI exact
+de n8n 2.50.19, le trust store et l'exécution effective du workflow doivent
+être confirmés sur VPS1. Ce laboratoire ne modifie pas les workflows
+existants et n'est pas un déploiement de production.
