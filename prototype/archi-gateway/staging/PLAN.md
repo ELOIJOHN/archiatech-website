@@ -118,3 +118,22 @@ valider un chemin client n8n séparément. 14 tests de staging (dont une
 validation OpenSSL réelle en développement) et 27 tests précédents
 passent. Les assertions Docker et l'isolation réelle permanente restent
 à vérifier sur VPS1.
+
+## Redémarrage contrôlé
+
+Capture VPS1 : installation relais staging validée, CA 365 j et certificat
+30 j, aucun port hôte, redémarrage automatique configuré, refus du mauvais
+certificat et hostname, HTTP 401 sans jeton, HTTP 200 tarif et Ollama,
+accès depuis le bridge extérieur bloqué, backend et n8n existant actifs.
+Aucun n8n n'est attaché au réseau de staging.
+
+`staging_restart_test.py --restart-approved` vérifie les identités et
+labels du relais/réseau, le backend actif et la présence de n8n de
+production. Il redémarre uniquement archi-staging.service puis
+archi-staging-relay, vérifie le nouveau PID, le nouveau StartedAt,
+le socket et l'absence de port hôte, puis relance les tests HTTPS et
+d'isolation avec les certificats existants. L'identité et StartedAt
+du n8n existant sont comparés avant/après. Aucun autre service n'est
+redémarré par ce script. Ce test n'est pas un redémarrage complet du VPS
+ni un audit de panne exhaustive. Trois tests unitaires supplémentaires
+vérifient les garde-fous d'identité ; la reprise réelle reste à confirmer.
