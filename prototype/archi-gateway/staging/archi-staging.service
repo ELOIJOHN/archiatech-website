@@ -1,0 +1,37 @@
+[Unit]
+Description=ArchiTech private staging gateway (Unix socket only)
+After=network.target ollama.service
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=archi-staging
+Group=archi-staging
+WorkingDirectory=/opt/archi-staging
+ExecStart=/usr/bin/python3 -B /opt/archi-staging/staging_backend.py
+LoadCredential=gateway-token:/etc/archi-staging/gateway-token
+StateDirectory=archi-staging
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+MemoryMax=128M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

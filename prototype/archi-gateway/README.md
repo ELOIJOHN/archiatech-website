@@ -159,3 +159,16 @@ les deux flux et reconnaît les enveloppes JSON de journalisation et les
 préfixes. En cas d'échec, il n'affiche qu'une longueur et la présence du
 marqueur runData. Les 9 tests JavaScript simulés passent ; aucun changement
 de configuration de n8n de production.
+
+## Préproduction (préparation uniquement)
+
+L'essai corrigé n8n sur VPS1 a réussi : authentification, exécution réelle
+du workflow et validation des sorties tarif/Ollama, isolation testée depuis
+le bridge extérieur, arrêt et nettoyage des services de test confirmés.
+
+Le dossier staging/ contient une proposition de service persistant privé,
+un backend Unix, un préflight de contrôle des collisions en lecture seule
+et le plan de déploiement/retour arrière. Six tests simulés supplémentaires
+vérifient les permissions et refus de chemins non sûrs du socket. Ces
+fichiers n'ont pas été déployés et la unit systemd reste à valider sur VPS1.
+Consulter staging/PLAN.md avant toute installation permanente.
