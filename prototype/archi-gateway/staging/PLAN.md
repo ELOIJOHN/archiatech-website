@@ -64,3 +64,25 @@ qualification multi-tour/session, confidentialité et durée de conservation,
 raccordement de n8n et du site uniquement après approbation. Le contrôle
 systemd IPAddressDeny/Allow dépend du support du noyau ; le code fixe
 également son endpoint Ollama en loopback. Aucun audit de sécurité complet.
+
+## Installation du backend seul (étape distincte)
+
+Après préflight 18/18 confirmé par l'utilisateur, l'installation du
+backend seul est autorisée explicitement. `staging_install.py --apply`
+relance le préflight, crée exclusivement le compte, les chemins de code et
+configuration, le jeton root-only et la unit dédiée, vérifie la unit,
+recharge les définitions systemd et active uniquement archi-staging.service.
+Il vérifie le socket privé, les permissions et trois appels HTTP via Unix
+(401 sans jeton, tarif et classification Ollama). Le contrôle n8n est en
+lecture seule. En cas d'échec après écritures, il tente de désactiver et
+arrêter le seul service créé et conserve les fichiers pour diagnostic.
+Ce script ne crée aucun réseau ni relais Docker et ne publie aucun port.
+
+L'installation n'est pas idempotente : une ressource existante fait échouer
+le préflight pour éviter d'écraser une installation ou un secret. Ne pas
+relancer aveuglément après échec. La commande de retour arrière immédiat
+après installation réussie est `systemctl disable --now archi-staging.service`.
+La suppression du compte, des fichiers et des secrets nécessite une
+décision séparée. 11 tests de staging simulés et les 27 tests précédents
+passent ; la unit, les cgroups et le socket réel n'ont pas encore été testés
+sur VPS1.
