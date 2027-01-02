@@ -44,3 +44,16 @@ test('workflow remains inactive and uses fixed HTTPS endpoint and credential ref
   }
   assert.equal(JSON.stringify(workflow).includes('Bearer '), false);
 });
+
+test('parse execution from stderr with log prefix', () => {
+  const x = fixture();
+  assert.deepEqual(extractExecution({stdout: 'startup', stderr: 'INFO: ' + JSON.stringify(x)}), x);
+});
+test('parse logger JSON wrapper', () => {
+  const x = fixture();
+  const wrapped = {message: JSON.stringify(x)};
+  assert.deepEqual(extractExecution(JSON.stringify(wrapped)), wrapped);
+});
+test('reject silent CLI output without success claim', () => {
+  assert.throws(() => extractExecution({stdout:'', stderr:''}), /EXECUTION_JSON_NOT_FOUND/);
+});

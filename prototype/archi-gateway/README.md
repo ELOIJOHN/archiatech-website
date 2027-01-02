@@ -146,3 +146,16 @@ régression commerciale et configuration statique) et
 de n8n 2.50.19, le trust store et l'exécution effective du workflow doivent
 être confirmés sur VPS1. Ce laboratoire ne modifie pas les workflows
 existants et n'est pas un déploiement de production.
+
+### Correction de la lecture du résultat CLI
+
+Premier essai n8n sur VPS1 : import du credential OK, import du workflow
+OK, commande d'exécution avec statut 0, mais le validateur n'a pas trouvé
+le JSON d'exécution (EXECUTION_JSON_NOT_FOUND). L'exécution fonctionnelle
+n'est donc pas encore confirmée. Le niveau de journalisation error pouvait
+masquer la sortie ; le laboratoire utilise maintenant info/console,
+toujours capturés sans affichage des sorties brutes. Le validateur examine
+les deux flux et reconnaît les enveloppes JSON de journalisation et les
+préfixes. En cas d'échec, il n'affiche qu'une longueur et la présence du
+marqueur runData. Les 9 tests JavaScript simulés passent ; aucun changement
+de configuration de n8n de production.

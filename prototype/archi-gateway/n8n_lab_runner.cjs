@@ -5,7 +5,8 @@ const {spawnSync} = require('node:child_process');
 function invoke(label, args, timeout) {
   const result = spawnSync('n8n', args, {
     encoding: 'utf8', timeout, maxBuffer: 8 * 1024 * 1024,
-    env: process.env, stdio: ['ignore', 'pipe', 'pipe'],
+    env: {...process.env, N8N_LOG_LEVEL: 'info', N8N_LOG_OUTPUT: 'console'},
+    stdio: ['ignore', 'pipe', 'pipe'],
   });
   const ok = result.status === 0 && !result.error;
   console.log(label + ' : ' + (ok ? 'OK' : 'ECHEC'));
@@ -23,27 +24,75 @@ function invoke(label, args, timeout) {
     if (reason) console.log('Categorie : ' + reason[0]);
     throw new Error('CLI_STAGE_FAILED');
   }
-  return result.stdout;
+  // The CLI may emit its result on either stream. Never echo either stream.
+  return {stdout: result.stdout || '', stderr: result.stderr || ''};
 }
 
-function extractExecution(raw) {
-  const lines = raw.split('\n');
-  // --rawOutput is normally JSON; accept surrounding non-JSON startup logs.
-  for (let i = 0; i < lines.length; i++) {
-    if (!lines[i].trimStart().startsWith('{')) continue;
-    for (let j = lines.length - 1; j >= i; j--) {
-      if (!lines[j].trimEnd().endsWith('}')) continue;
+function locateResult(value, depth = 0) {
+  if (!value || typeof value !== 'object' || depth > 4) return null;
+  if (value.resultData && typeof value.resultData.runData === 'object') return value.resultData;
+  // Some CLI logger/serialization wrappers put the execution in data/message.
+  for (const key of ['data', 'execution', 'message', 'result']) {
+    const child = value[key];
+    if (typeof child === 'string') {
       try {
-        const value = JSON.parse(lines.slice(i, j + 1).join('\n'));
-        if (value?.data?.resultData?.runData || value?.resultData?.runData) return value;
+        const found = locateResult(JSON.parse(child), depth + 1);
+        if (found) return found;
       } catch (_) {}
+    } else {
+      const found = locateResult(child, depth + 1);
+      if (found) return found;
     }
   }
+  return null;
+}
+function extractExecution(raw) {
+  const streams = typeof raw === 'string' ? [raw] : [raw.stdout || '', raw.stderr || ''];
+  function attempt(text) {
+    try {
+      const value = JSON.parse(text);
+      if (locateResult(value)) return value;
+    } catch (_) {}
+    return null;
+  }
+  for (const stream of streams) {
+    // Remove terminal color sequences; never print the underlying output.
+    const clean = stream.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
+    const full = attempt(clean);
+    if (full) return full;
+    // Search balanced JSON objects, supporting timestamps or logger prefixes.
+    // The scan is bounded by spawnSync's maxBuffer and candidate limit.
+    let index = 0, candidates = 0;
+    while ((index = clean.indexOf('{', index)) !== -1 && candidates++ < 512) {
+      let depth = 0, quoted = false, escaped = false, end = -1;
+      for (let i = index; i < clean.length; i++) {
+        const c = clean[i];
+        if (quoted) {
+          if (escaped) escaped = false;
+          else if (c === '\\') escaped = true;
+          else if (c === '"') quoted = false;
+          continue;
+        }
+        if (c === '"') quoted = true;
+        else if (c === '{') depth++;
+        else if (c === '}' && --depth === 0) { end = i; break; }
+      }
+      if (end !== -1) {
+        const value = attempt(clean.slice(index, end + 1));
+        if (value) return value;
+        index = end + 1;
+      } else index++;
+    }
+  }
+  // Structural diagnostic only, to distinguish a silent CLI from a shape mismatch.
+  const length = streams.reduce((sum, stream) => sum + stream.length, 0);
+  const marker = streams.some(stream => stream.includes('runData'));
+  console.log('Diagnostic CLI : ' + length + ' caracteres ; marqueur runData=' + marker);
   throw new Error('EXECUTION_JSON_NOT_FOUND');
 }
 function validate(raw) {
   const execution = extractExecution(raw);
-  const result = execution.data?.resultData || execution.resultData;
+  const result = locateResult(execution);
   if (result.error) throw new Error('WORKFLOW_EXECUTION_FAILED');
   function reply(node) {
     const item = result.runData[node]?.[0]?.data?.main?.[0]?.[0]?.json;

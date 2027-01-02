@@ -181,7 +181,7 @@ def lab(with_n8n=False):
                     "DB_TYPE": "sqlite", "NODE_EXTRA_CA_CERTS": "/client/ca.crt",
                     "N8N_DIAGNOSTICS_ENABLED": "false", "N8N_VERSION_NOTIFICATIONS_ENABLED": "false",
                     "N8N_TEMPLATES_ENABLED": "false", "N8N_PERSONALIZATION_ENABLED": "false",
-                    "N8N_LOG_LEVEL": "error", "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS": "true",
+                    "N8N_LOG_LEVEL": "info", "N8N_LOG_OUTPUT": "console", "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS": "true",
                     "N8N_SSRF_PROTECTION_ENABLED": "true",
                     "N8N_SSRF_ALLOWED_HOSTNAMES": ALIAS,
                 }
