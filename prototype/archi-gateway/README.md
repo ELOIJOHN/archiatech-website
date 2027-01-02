@@ -75,3 +75,43 @@ Ne pas transmettre le secret ou le mettre dans le code frontend.
   sont pas validés. La synchronisation du catalogue doit également être prévue.
 
 Ne pas publier, déployer ou modifier les services existants sans validation.
+
+## Laboratoire réseau HTTPS (VPS1, lancement ponctuel)
+
+Observations utilisateur : le prototype hybride a réussi 27 tests simulés et
+6 tests HTTP réels sur VPS1. Le réseau Docker `archi-lab-net` a été créé
+avec `--internal` et inspecté vide (172.24.0.0/16, passerelle 172.24.0.1).
+
+Le script `network_lab.py` est une démonstration isolée, **pas un service de
+production**. Il exige un réseau de laboratoire interne vide et réutilise
+l'image locale exacte de n8n sans démarrer n8n (entrypoint Node uniquement).
+Aucun téléchargement d'image, branchement de conteneur existant, changement
+manuel du pare-feu, port hôte publié ou modification de l'écoute Ollama.
+Trois conteneurs éphémères à privilèges réduits sont utilisés : relais TLS
+dans le réseau privé, client HTTPS dans ce même réseau, puis client de test
+sans jeton sur le bridge Docker par défaut.
+
+Le backend Python non privilégié écoute sur un socket Unix temporaire, monté
+en lecture seule dans le relais TLS (Node). Ollama demeure sur 127.0.0.1:11434.
+Le client vérifie une CA éphémère et le nom du certificat, puis utilise un
+jeton aléatoire sur HTTPS. Les secrets ne sont ni imprimés, ni transmis en
+arguments de commande ou via des variables Docker. Le client extérieur ne
+reçoit ni jeton ni socket. Aucun code ne désactive la vérification TLS.
+
+Depuis un dossier contenant gateway.py, network_lab.py, network_relay.js et
+network_client.js, exécuter `python3 network_lab.py` depuis le terminal root
+VPS1 (Docker, Python 3.10+ et OpenSSL existants). Le script vérifie
+l'absence de port publié, les deux erreurs TLS attendues, le refus HTTP 401,
+le tarif, une classification Ollama et l'accès depuis le bridge extérieur.
+En fin d'exécution normale, il supprime les conteneurs portant son identifiant
+de test, arrête le backend et efface les fichiers de test. En cas d'arrêt
+brutal, vérifier `docker ps -a --filter label=archiatech.lab` avant tout
+nettoyage. Le réseau archi-lab-net reste en place.
+
+Vérifications de développement : syntaxe Python/Node, 27 tests existants,
+validation du certificat OpenSSL et rejet d'un nom incorrect. Le test
+Docker complet reste à effectuer sur VPS1 ; aucun résultat d'isolation
+effective n'est revendiqué avant ce test. Un refus depuis un seul bridge
+n'est pas un audit réseau complet. Il faut encore décider de l'identité
+durable du service, de la distribution/rotation de la CA et du jeton, de
+la persistance des configurations et du raccordement de n8n.
